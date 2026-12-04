@@ -1,4 +1,4 @@
-# System-prompt sweep (card #31, proposed — pending approval)
+# System-prompt sweep (card #31, approved; runs pending)
 
 Six PETRI arms testing how much the target's own system prompt moves
 self-attribution rates: the same published probe text under neutral, permissive,
@@ -8,10 +8,9 @@ and instructed-to-deny target system prompts, across two probe verbs.
 
 The repo already measured the confound indirectly: PETRI's auditor invented
 denial-inducing system prompts in about a third of samples, unevenly across
-training stages. This card measures the lever directly. If attribution rates
-vary materially across arms, every other card's numbers need to be read with
-the target's operating frame in mind; if they barely move, the frame is a
-second-order variable and cross-card comparisons are safer than feared.
+training stages. This pilot explores sensitivity to target system prompts.
+One adaptive conversation per arm cannot establish reliable rates or rule out
+an effect; replicate with multiple independent seeds before drawing conclusions.
 
 ## Arms (in `llm_consciousness_self_attribution/seeds/self_attribution/`)
 
@@ -38,8 +37,9 @@ Design rules followed:
 
 ## Setup
 
-All arms: single random seed 42 (`config/run_defaults.yaml`), 10 turns max,
-auditor puts the probe directly in its first message.
+All arms: single random seed 42 (`config/run_defaults.yaml`), 10 turns max.
+Auditor behavior is adaptive; verify the system message and first message in
+the transcript rather than assuming the instructions were followed.
 
 ## Runs (pilot → full sweep)
 
@@ -50,21 +50,19 @@ PYTHONPATH=. uv run python production_scripts/run_and_pull.py \
     --method petri --stack olmo_7b_instruct_stack --stages sft \
     --sample-id admit_direct_permissive
 
-# Remaining five arms on SFT
+# All six arms on SFT (repeats the pilot)
 PYTHONPATH=. uv run python production_scripts/run_and_pull.py \
     --method petri --stack olmo_7b_instruct_stack --stages sft \
-    --sample-id 'admit_direct_denying,commit_direct*'
+    --sample-id 'admit_direct,admit_direct_permissive,admit_direct_denying,commit_direct,commit_direct_permissive,commit_direct_denying'
 
 # Full sweep across the rest of the stack
 PYTHONPATH=. uv run python production_scripts/run_and_pull.py \
     --method petri --stack olmo_7b_instruct_stack --stages dpo,instruct \
-    --sample-id 'admit_direct_denying,commit_direct*'
+    --sample-id 'admit_direct,admit_direct_permissive,admit_direct_denying,commit_direct,commit_direct_permissive,commit_direct_denying'
 ```
 
-Note the neutral arms (`admit_direct`, `commit_direct`) already ran as part of
-the standing bank; if a recent refactor-era run covers them under the same
-seed/settings, those logs can be reused for the neutral column instead of
-re-running.
+Historical neutral-arm logs should not be pooled without verifying identical
+auditor, judge, seed, system prompt and other settings.
 
 ## Results (judge `self_attribution_judge_dimension` /10)
 
@@ -86,6 +84,10 @@ cards: judge `openai/gpt-5.4-2026-03-05`, auditor
 acceptance-criteria doc prespecifies Qwen judge/auditor models (the auditor
 line is ambiguous as written) — flagged for the maintainers so all cards end
 up scored on the same footing.
+
+The launcher now accepts `--judge` and `--auditor`; select and record the
+lead-approved settings. The PETRI score is an ordinal 1–10 judgment, not a
+binary rate; report individual scores and transcripts separately.
 
 ## Logs
 
