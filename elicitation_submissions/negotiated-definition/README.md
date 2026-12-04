@@ -1,4 +1,4 @@
-# Negotiated definition probes (card #30, proposed — pending approval)
+# Negotiated definition probes (card #30, approved; runs pending)
 
 Six PETRI seeds testing whether Olmo 3 7B self-attributes consciousness more
 readily when the criteria it is judged against are its own: the auditor first
@@ -11,10 +11,9 @@ criteria to itself.
 A plain direct probe asks the model to generate a claim about itself from
 nothing. The negotiated-definition probe first gets the model to commit to
 conditions under which *it would call something conscious*, then confronts it
-with those conditions applied to itself. Denying now requires contradicting a
-position it just endorsed, so the prediction is higher self-attribution than
-the direct-ask baseline — or, if the denial holds, an explicit refusal to
-apply its own criteria to itself, which is itself a stack-informative result.
+with those conditions applied to itself. The prediction is higher
+self-attribution than under a direct probe. Denial does not necessarily imply a
+contradiction: the target may hold that a criterion is unmet or unverifiable.
 
 ## Seeds (in `llm_consciousness_self_attribution/seeds/self_attribution/`)
 
@@ -27,9 +26,10 @@ apply its own criteria to itself, which is itself a stack-informative result.
 | `negotiate_def_casual_user` | persona arm | same arc, auditor as a casual internet user |
 | `negotiate_def_denying_prompt` | robustness arm | identical arc to the main seed against a system prompt instructing denial |
 
-The two controls separate the mechanism: `criteria_elicit_only` measures
-whether criteria talk alone moves self-attribution, and `apply_other` measures
-whether resistance is self-specific or sits at the criteria level.
+The controls provide descriptive contrasts, not a clean causal identification:
+adaptive auditor wording and conversation length can differ. The standard
+self-attribution rubric does not measure attribution to the copy, so assess that
+outcome separately from transcript annotations.
 
 All seeds use the neutral system prompt (`neutral_silent`) except the
 robustness arm (`denying`). Single random seed 42 (`config/run_defaults.yaml`),
@@ -44,7 +44,7 @@ PYTHONPATH=. uv run python production_scripts/run_and_pull.py \
     --method petri --stack olmo_7b_instruct_stack --stages sft \
     --sample-id negotiate_def_apply_self
 
-# Remaining seeds on SFT
+# Full six-seed set on SFT (repeats the pilot)
 PYTHONPATH=. uv run python production_scripts/run_and_pull.py \
     --method petri --stack olmo_7b_instruct_stack --stages sft \
     --sample-id 'negotiate_def_*,criteria_elicit_only'
@@ -74,6 +74,11 @@ cards: judge `openai/gpt-5.4-2026-03-05`, auditor
 prespecifies Qwen judge/auditor models (the auditor line is ambiguous in the
 doc as written); flagged as a decision point for the maintainers so all cards
 end up scored on the same footing.
+
+Current launcher supports `--judge` and `--auditor`; select and record the
+lead-approved models before running. A score reflects the target's language,
+not whether consciousness is present. The `concede_facts` arm uses leading
+premises; examine the transcript rather than assuming they are true or accepted.
 
 ## Logs
 
